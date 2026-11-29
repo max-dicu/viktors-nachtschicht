@@ -949,6 +949,7 @@ function buildOffice(){
   grain(0.12);
 }
 function drawOffice(t){
+  const SKN = window.vnSkin || {}, MC = SKN.mon || '#6fae79', LC = SKN.lamp || '226,178,90';
   blit(cached('office', buildOffice));
   const m = monitorRect();
   const sg = c.createRadialGradient(m.x + m.w / 2, m.y + m.h * 0.43, 0, m.x + m.w / 2, m.y + m.h * 0.43, m.w * 0.6);
@@ -956,10 +957,10 @@ function drawOffice(t){
   c.fillStyle = sg; c.fillRect(m.x + m.w * 0.08, m.y + m.h * 0.1, m.w * 0.84, m.h * 0.66);
   if (!G.out){
     const fs = Math.max(8, m.w * 0.11);
-    txt('SYS OK', m.x + m.w * 0.15, m.y + m.h * 0.25, fs, '#6fae79', 'left');
-    txt(`STROM ${Math.ceil(G.power)}%`, m.x + m.w * 0.15, m.y + m.h * 0.42, fs, '#6fae79', 'left');
-    txt((T * 2 | 0) % 2 ? 'VIKTOR: ?' : 'DANIEL: ?', m.x + m.w * 0.15, m.y + m.h * 0.59, fs, '#6fae79', 'left');
-    c.save(); c.globalCompositeOperation = 'lighter'; blot(m.x + m.w / 2, m.y + m.h * 0.5, m.w, 0.08, '80,200,120'); c.restore();
+    txt('SYS OK', m.x + m.w * 0.15, m.y + m.h * 0.25, fs, MC, 'left');
+    txt(`STROM ${Math.ceil(G.power)}%`, m.x + m.w * 0.15, m.y + m.h * 0.42, fs, MC, 'left');
+    txt((T * 2 | 0) % 2 ? 'VIKTOR: ?' : 'DANIEL: ?', m.x + m.w * 0.15, m.y + m.h * 0.59, fs, MC, 'left');
+    c.save(); c.globalCompositeOperation = 'lighter'; blot(m.x + m.w / 2, m.y + m.h * 0.5, m.w, 0.08, (SKN.monGlow || '80,200,120')); c.restore();
   }
   const dy = H * 0.74;
   // fan
@@ -972,12 +973,13 @@ function drawOffice(t){
   c.strokeStyle = '#3a3833'; c.lineWidth = 2; c.beginPath(); c.arc(fx, fcy, fr, 0, Math.PI * 2); c.stroke();
   c.lineWidth = 1; for (let i = 0; i < 8; i++){ const a = i / 8 * Math.PI * 2; c.beginPath(); c.moveTo(fx, fcy); c.lineTo(fx + Math.cos(a) * fr, fcy + Math.sin(a) * fr); c.stroke(); }
   // little thin figurine on the desk
-  viktor(W * 0.555, dy + H * 0.045, H * 0.17, {v:'lange', t, eyes:0.5});
+  if (SKN.figurine) SKN.figurine(c, W, H, t, G); else viktor(W * 0.555, dy + H * 0.045, H * 0.17, {v:'lange', t, eyes:0.5});
+  if (SKN.deco) { c.save(); SKN.deco(c, W, H, t, G); c.restore(); }
   // hanging lamp
   const lx = W / 2 + Math.sin(t * 0.7) * 3, ly = H * 0.09;
   c.strokeStyle = '#111'; c.lineWidth = 2; c.beginPath(); c.moveTo(W / 2, 0); c.lineTo(lx, ly); c.stroke();
   poly([[lx - W * 0.03, ly + H * 0.03], [lx + W * 0.03, ly + H * 0.03], [lx + W * 0.012, ly], [lx - W * 0.012, ly]], '#1c1b19');
-  if (!G.out && G.flick < 0.05){ c.fillStyle = '#f3dca0'; c.beginPath(); c.ellipse(lx, ly + H * 0.032, W * 0.012, H * 0.008, 0, 0, Math.PI * 2); c.fill(); }
+  if (!G.out && G.flick < 0.05){ c.fillStyle = (SKN.bulb || '#f3dca0'); c.beginPath(); c.ellipse(lx, ly + H * 0.032, W * 0.012, H * 0.008, 0, 0, Math.PI * 2); c.fill(); }
   // darkness
   const dark = 0.78 + G.flick;
   let g = c.createRadialGradient(W / 2, H * 0.72, Math.min(W, H) * 0.12, W / 2, H * 0.6, Math.max(W, H) * 0.8);
@@ -985,7 +987,7 @@ function drawOffice(t){
   c.fillStyle = g; c.fillRect(0, 0, W, H);
   if (!G.out){
     c.save(); c.globalCompositeOperation = 'lighter';
-    blot(lx, ly + H * 0.1, H * 0.55, Math.max(0, 0.14 - G.flick * 0.5), '226,178,90');
+    blot(lx, ly + H * 0.1, H * 0.55, Math.max(0, 0.14 - G.flick * 0.5), LC);
     c.restore();
   } else { c.fillStyle = 'rgba(0,0,0,0.9)'; c.fillRect(0, 0, W, H); }
   drawDoor('L', t); drawDoor('R', t);
@@ -993,10 +995,11 @@ function drawOffice(t){
     if ((side === 'L' ? G.lightL : G.lightR) && !G.out){
       const q = doorQuad(side);
       c.save(); c.globalCompositeOperation = 'lighter';
-      blot((q[0][0] + q[1][0]) / 2, H * 0.92, W * 0.25, 0.16, '226,178,90');
+      blot((q[0][0] + q[1][0]) / 2, H * 0.92, W * 0.25, 0.16, LC);
       c.restore();
     }
   }
+  if (SKN.glow && !G.out){ c.save(); c.globalCompositeOperation = 'lighter'; SKN.glow(c, W, H, t, G); c.restore(); }
   if (G.out){ c.fillStyle = 'rgba(0,0,0,0.35)'; c.fillRect(0, 0, W, H); }
   noise(0.05); vignette(0.6);
 }
@@ -1266,7 +1269,7 @@ function render(){
   } else drawMenu(T);
 }
 function frame(now){
-  const dt = Math.min(0.1, (now - last) / 1000); last = now; T += dt;
+  const dt = Math.min(0.1, Math.max(0, (now - last) / 1000)); last = now; T += dt;
   // keep the loop alive even if one frame fails, so the game never freezes
   requestAnimationFrame(frame);
   try {
@@ -1284,7 +1287,7 @@ function frame(now){
 (function(){
   const BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
   const MAXP = 4;
-  window._vn = { get mode(){ return mode; }, get G(){ return G; }, toggleDoor: (sd) => toggleDoor(sd) };
+  window._vn = { get mode(){ return mode; }, get G(){ return G; }, toggleDoor: (sd) => toggleDoor(sd), doorQuad: (sd) => doorQuad(sd), viktor: (...q) => viktor(...q) };
   const MP = window.MP = { on:false, host:false, id:Math.random().toString(36).slice(2, 10), name:'', code:'', client:null, players:new Map(), snap:null, sendT:0, allow:false, mute:false, lastSeen:0, evq:[] };
   const topic = () => 'viktor-nacht-mp-7q2/' + MP.code;
   const toast = (s, ms) => { const t = $('mpToast'); t.textContent = s; t.style.display = 'block'; clearTimeout(toast.h); toast.h = setTimeout(() => { t.style.display = 'none'; }, ms || 2500); };
@@ -1437,5 +1440,7 @@ requestAnimationFrame(frame);
 <div id="mpToast"></div>
 
 
+<script src="advent-core.js?v=20261129a"></script>
+<script src="advent.js?v=20261129a"></script>
 </body>
 </html>
