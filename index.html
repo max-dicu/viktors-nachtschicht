@@ -102,6 +102,8 @@ button:focus-visible{outline:2px solid var(--sodium);outline-offset:2px}
 #intro .h{font-size:30px;color:var(--dim);letter-spacing:.2em}
 @keyframes introFade{0%,62%{opacity:1}100%{opacity:0;visibility:hidden}}
 @media (max-width:520px){.keys-hint,.keys{display:none}.clock{font-size:34px}.power b{font-size:28px}}
+@media (max-height:640px){.panel{gap:8px}.eyebrow{font-size:13px}.title span{font-size:clamp(34px,10vh,84px);margin-bottom:.45em}.title span+span{margin-bottom:.3em}.sub{font-size:15px}.btn{font-size:19px;padding:8px 16px}.keys{font-size:14px}}
+@media (max-height:430px){.sub,.eyebrow,.keys{display:none}.title span{font-size:clamp(28px,9vh,60px)}}
 @media (prefers-reduced-motion:reduce){#intro{animation-duration:1.2s}.ctl.deny{animation:none}}
 </style>
 
@@ -948,6 +950,30 @@ function buildOffice(){
   blot(W * 0.5, dy + H * 0.08, W * 0.25, 0.25, '0,0,0');
   grain(0.12);
 }
+const XMAS = (() => { const d = new Date(); return d.getMonth() === 11 && d.getDate() <= 26; })();
+const XCOL = ['255,60,60', '255,210,60', '60,255,120', '60,160,255', '255,100,220'];
+function xmasDeco(t, glow){
+  if (!XMAS) return;
+  const n = 14, pts = [];
+  for (let i = 0; i <= n; i++){ const x = W * 0.08 + (W * 0.84) * i / n; pts.push([x, H * 0.05 + Math.sin(i / n * Math.PI * 3) * H * 0.025 + H * 0.02]); }
+  const tx = W * 0.75, ty = H * 0.745, th = H * 0.15;
+  if (!glow){
+    c.strokeStyle = '#122012'; c.lineWidth = 2; c.beginPath(); pts.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.stroke();
+    c.fillStyle = '#3a2412'; c.fillRect(tx - th * 0.06, ty - th * 0.12, th * 0.12, th * 0.12);
+    c.fillStyle = '#7a1a1a'; c.fillRect(tx - th * 0.13, ty - th * 0.06, th * 0.26, th * 0.08);
+    for (let k = 0; k < 3; k++){ const w = th * (0.42 - k * 0.11), y0 = ty - th * 0.12 - k * th * 0.26; poly([[tx - w, y0], [tx + w, y0], [tx, y0 - th * 0.4]], k % 2 ? '#1d4a2a' : '#173d22'); }
+    // eine Kugel mit Viktors Gesicht
+    c.fillStyle = '#8a1010'; c.beginPath(); c.arc(tx + th * 0.12, ty - th * 0.3, th * 0.05, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#000'; c.fillRect(tx + th * 0.09, ty - th * 0.31, th * 0.018, th * 0.018); c.fillRect(tx + th * 0.13, ty - th * 0.31, th * 0.018, th * 0.018);
+    return;
+  }
+  if (G.out) return;
+  c.save(); c.globalCompositeOperation = 'lighter';
+  pts.forEach((p, i) => { if ((i + Math.floor(t * 2)) % 4 === 0) return; blot(p[0], p[1] + 5, Math.min(W, H) * 0.03, 0.5, XCOL[i % XCOL.length]); c.fillStyle = 'rgb(' + XCOL[i % XCOL.length] + ')'; c.fillRect(p[0] - 2, p[1] + 2, 4, 6); });
+  for (let k = 0; k < 9; k++){ if ((k + Math.floor(t * 3)) % 3 === 0) continue; const a = k * 2.3, r = th * (0.1 + (k % 3) * 0.1); blot(tx + Math.cos(a) * r * 0.9, ty - th * 0.2 - (k / 9) * th * 0.55, th * 0.06, 0.45, XCOL[k % XCOL.length]); }
+  blot(tx, ty - th * 0.95, th * 0.12, 0.5, '255,220,120');
+  c.restore();
+}
 function drawOffice(t){
   const SKN = window.vnSkin || {}, MC = SKN.mon || '#6fae79', LC = SKN.lamp || '226,178,90';
   blit(cached('office', buildOffice));
@@ -975,6 +1001,7 @@ function drawOffice(t){
   // little thin figurine on the desk
   if (SKN.figurine) SKN.figurine(c, W, H, t, G); else viktor(W * 0.555, dy + H * 0.045, H * 0.17, {v:'lange', t, eyes:0.5});
   if (SKN.deco) { c.save(); SKN.deco(c, W, H, t, G); c.restore(); }
+  xmasDeco(t, false);
   // hanging lamp
   const lx = W / 2 + Math.sin(t * 0.7) * 3, ly = H * 0.09;
   c.strokeStyle = '#111'; c.lineWidth = 2; c.beginPath(); c.moveTo(W / 2, 0); c.lineTo(lx, ly); c.stroke();
@@ -990,6 +1017,7 @@ function drawOffice(t){
     blot(lx, ly + H * 0.1, H * 0.55, Math.max(0, 0.14 - G.flick * 0.5), LC);
     c.restore();
   } else { c.fillStyle = 'rgba(0,0,0,0.9)'; c.fillRect(0, 0, W, H); }
+  xmasDeco(t, true);
   drawDoor('L', t); drawDoor('R', t);
   for (const side of ['L', 'R']){
     if ((side === 'L' ? G.lightL : G.lightR) && !G.out){
