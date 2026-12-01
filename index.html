@@ -706,6 +706,7 @@ function vignette(a){
   c.fillStyle = g; c.fillRect(0, 0, W, H);
 }
 function txt(s, x, y, size, color, align = 'center', font = 'VT323, monospace'){
+  if (window.LANG) s = LANG.tr(String(s));
   c.font = `${size}px ${font}`; c.fillStyle = color; c.textAlign = align; c.textBaseline = 'middle'; c.fillText(s, x, y);
 }
 
@@ -1470,5 +1471,7 @@ requestAnimationFrame(frame);
 
 <script src="advent-core.js?v=20261129b"></script>
 <script src="advent.js?v=20261129a"></script>
+<script src="lang-core.js?v=1"></script>
+<script src="lang.js?v=1"></script>
 </body>
 </html>
